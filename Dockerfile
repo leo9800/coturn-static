@@ -6,7 +6,7 @@ ENV DESTDIR=/dst
 RUN mkdir /src /dst
 RUN apk update --no-cache --no-progress && \
     apk upgrade --no-cache --no-progress && \
-    apk add --no-cache --no-progress git abuild build-base pkgconf cmake perl linux-headers
+    apk add --no-cache --no-progress git abuild build-base pkgconf cmake ninja perl linux-headers
 WORKDIR /src
 RUN git clone --progress --depth 1 --branch ${OPENSSL_GIT_TAG} https://github.com/openssl/openssl.git
 RUN git clone --progress --depth 1 --branch ${LIBEVENT_GIT_TAG} https://github.com/libevent/libevent.git
@@ -16,18 +16,18 @@ RUN . /usr/share/abuild/default.conf && ./Configure \
     --prefix=/usr \
     --libdir=lib \
     --openssldir=/etc/ssl \
-    enable-fips \
-	enable-ktls \
-	no-zlib \
-	no-async \
-	no-comp \
-	no-idea \
-	no-mdc2 \
-	no-rc5 \
-	no-ec2m \
-	no-ssl3 \
-	no-seed \
-	no-weak-ssl-ciphers \
+    enable-ktls \
+    no-fips \
+    no-zlib \
+    no-async \
+    no-comp \
+    no-idea \
+    no-mdc2 \
+    no-rc5 \
+    no-ec2m \
+    no-ssl3 \
+    no-seed \
+    no-weak-ssl-ciphers \
     no-shared \
     $CPPFLAGS \
     $CFLAGS \
@@ -36,7 +36,6 @@ RUN . /usr/share/abuild/default.conf && ./Configure \
     make -j$(nproc) && \
     make install DESTDIR=${DESTDIR}
 WORKDIR /src/libevent
-RUN apk add ninja
 RUN . /usr/share/abuild/default.conf && mkdir build && cd build && \
     CPPFLAGS="${CPPFLAGS} -I ${DESTDIR}/usr/include" \
     LDFLAGS="${LDFLAGS} \
@@ -74,10 +73,10 @@ RUN . /usr/share/abuild/default.conf && \
     make -j$(nproc) && \
     make install
 
-FROM alpine AS PROD
+FROM alpine AS prod
 RUN apk update --no-cache --no-progress && \
     apk upgrade --no-cache --no-progress && \
     apk add --no-cache --no-progress ca-certificates && \
     update-ca-certificates
 RUN --mount=type=bind,from=builder,source=/dst,target=/dst \
-	cp -rp /dst/usr/bin/turn* /usr/local/bin/
+    cp -rp /dst/usr/bin/turn* /usr/local/bin/
