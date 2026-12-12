@@ -28,7 +28,6 @@ RUN . /usr/share/abuild/default.conf && ./Configure \
     no-ssl3 \
     no-seed \
     no-weak-ssl-ciphers \
-    no-shared \
     $CPPFLAGS \
     $CFLAGS \
     $LDFLAGS \
@@ -37,10 +36,6 @@ RUN . /usr/share/abuild/default.conf && ./Configure \
     make install DESTDIR=${DESTDIR}
 WORKDIR /src/libevent
 RUN . /usr/share/abuild/default.conf && mkdir build && cd build && \
-    CPPFLAGS="${CPPFLAGS} -I ${DESTDIR}/usr/include" \
-    LDFLAGS="${LDFLAGS} \
-        ${DESTDIR}/usr/lib/libssl.a \
-        ${DESTDIR}/usr/lib/libcrypto.a" \
     cmake .. \
     -DOPENSSL_ROOT_DIR=${DESTDIR}/usr/include \
     -DOPENSSL_CRYPTO_LIBRARY=${DESTDIR}/usr/lib/libcrypto.a \
